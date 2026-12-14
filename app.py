@@ -129,7 +129,8 @@ def ai_nhan_xet(thong_tin):
     except Exception as e:
         st.error("❌ Lỗi khi tạo nhận xét AI gửi phụ huynh")
         st.exception(e)
-        return Nonedef ai_nhan_xet(thong_tin):
+    return    temp_file.name
+    def ai_nhan_xet(thong_tin):
     try:
         client = OpenAI(api_key=st.secrets["openai"]["api_key"])
         prompt = f"""
