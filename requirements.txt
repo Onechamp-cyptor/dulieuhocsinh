@@ -2,9 +2,8 @@ streamlit
 gspread
 google-auth
 pandas
-openai
+openai>=1.30.0
 plotly
-fpdf
 fpdf2
 
 
