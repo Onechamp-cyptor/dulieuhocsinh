@@ -2,7 +2,7 @@
 import gspread
 from google.oauth2.service_account import Credentials
 import pandas as pd
-import openai
+from openai import OpenAI
 import plotly.express as px
 from fpdf import FPDF
 import tempfile
@@ -103,22 +103,49 @@ def load_data():
 # ---------------------------
 def ai_nhan_xet(thong_tin):
     try:
-        openai.api_key = st.secrets["openai"]["api_key"]
+        client = OpenAI(api_key=st.secrets["openai"]["api_key"])
         prompt = f"""
         Bạn là giáo viên chủ nhiệm. Dưới đây là dữ liệu học tập và rèn luyện của học sinh:
 
         {thong_tin.to_dict(orient="records")}
 
-        Hãy viết **một đoạn nhận xét gửi đến phụ huynh học sinh** với yêu cầu sau:
+        Hãy viết một đoạn nhận xét gửi đến phụ huynh học sinh với yêu cầu sau:
         - Mở đầu bằng lời chào: “Kính gửi quý phụ huynh em [Tên học sinh],”
         - Giọng văn nhẹ nhàng, tôn trọng, mang tính giáo dục và động viên.
         - Nêu rõ ưu điểm, tinh thần học tập, thái độ rèn luyện của học sinh.
         - Nếu có hạn chế, hãy diễn đạt khéo léo để phụ huynh hiểu và đồng hành cùng con.
-        - Cuối đoạn có thể thêm lời cảm ơn phụ huynh đã quan tâm, phối hợp cùng nhà trường.
-        - Không xưng “em” trực tiếp với học sinh, thay bằng “em [Tên]”, “học sinh”, hoặc “cháu”.
+        - Cuối đoạn có thêm lời cảm ơn phụ huynh đã quan tâm, phối hợp cùng nhà trường.
         """
 
-        resp = openai.chat.completions.create(
+        resp = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "Bạn là giáo viên chủ nhiệm tận tâm, viết thư nhận xét gửi đến phụ huynh học sinh, giọng văn thân thiện, lịch sự và khích lệ."},
+                {"role": "user", "content": prompt}
+            ],
+            max_tokens=700
+        )
+        return resp.choices[0].message.content
+    except Exception as e:
+        st.error("❌ Lỗi khi tạo nhận xét AI gửi phụ huynh")
+        st.exception(e)
+        return Nonedef ai_nhan_xet(thong_tin):
+    try:
+        client = OpenAI(api_key=st.secrets["openai"]["api_key"])
+        prompt = f"""
+        Bạn là giáo viên chủ nhiệm. Dưới đây là dữ liệu học tập và rèn luyện của học sinh:
+
+        {thong_tin.to_dict(orient="records")}
+
+        Hãy viết một đoạn nhận xét gửi đến phụ huynh học sinh với yêu cầu sau:
+        - Mở đầu bằng lời chào: “Kính gửi quý phụ huynh em [Tên học sinh],”
+        - Giọng văn nhẹ nhàng, tôn trọng, mang tính giáo dục và động viên.
+        - Nêu rõ ưu điểm, tinh thần học tập, thái độ rèn luyện của học sinh.
+        - Nếu có hạn chế, hãy diễn đạt khéo léo để phụ huynh hiểu và đồng hành cùng con.
+        - Cuối đoạn có thêm lời cảm ơn phụ huynh đã quan tâm, phối hợp cùng nhà trường.
+        """
+
+        resp = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
                 {"role": "system", "content": "Bạn là giáo viên chủ nhiệm tận tâm, viết thư nhận xét gửi đến phụ huynh học sinh, giọng văn thân thiện, lịch sự và khích lệ."},
